@@ -110,6 +110,7 @@ body.nofuri rt{display:none}
 @media (min-width:760px){.hubgrid{grid-template-columns:repeat(2,1fr)}.hubcard{min-height:160px}}
 @media (min-width:1100px){.hubgrid{grid-template-columns:repeat(5,1fr)}}
 .machine .knob{transform-origin:66px 110px;transform-box:view-box}.machine.turning .knob{animation:turn .8s ease-in-out 1}@keyframes turn{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.machine.turning .knob{animation:none}}
+.machinebtn{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}.machinebtn:active:not([disabled]){transform:scale(.97)}.machinebtn[disabled]{cursor:default}
 </style>
 </head>
 <body>
@@ -7923,10 +7924,14 @@ function vGacha(){
  <div class="pill"><span class="big" style="font-size:34px">◎ ${S.coins}</span><span class="ko" style="flex:1;font-size:13px;line-height:1.4">코인 1개로 캡슐 1개.<br>${inRun?'중복은 '+W.trip+' PT +20':'모은 기념품은 영구 저장'}</span>${gauge(ownedCount()/ITEMS.length,Math.round(ownedCount()/ITEMS.length*100)+'%',`도감 ${ownedCount()}/${ITEMS.length} 수집`)}</div>
  <div class="split"><div>
  <div class="grid2">
-  <div class="card" style="display:flex;flex-direction:column;gap:4px"><div style="font-size:12px;font-weight:700">MACHINE</div><div class="hint">${busy?'Rolling…':'Ready'}</div>${busy?MACHINE.replace('class="machine"','class="machine turning"'):MACHINE}</div>
+  <button class="card machinebtn" data-act="pull" data-v="1" ${S.coins<1||busy?'disabled':''} aria-label="캡슐 기계 눌러서 1회 뽑기" style="display:flex;flex-direction:column;gap:4px;text-align:left;font:inherit;color:inherit;background:inherit"><div style="font-size:12px;font-weight:700">MACHINE</div><div class="hint">${busy?'Rolling…':S.coins<1?'코인이 없어요':'눌러서 뽑기 · ◎1'}</div>${busy?MACHINE.replace('class="machine"','class="machine turning"'):MACHINE}</button>
   <div class="card" id="machine" style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;min-height:200px"><div style="font-size:12px;font-weight:700">RESULT</div>
-   ${busy?`<div style="align-self:center;margin:auto">${CAPSULE}</div>`:res?res.map((g,i)=>`<div class="fade" style="${i?'border-top:1px solid #22241F;padding-top:6px;':''}width:100%"><div style="font-size:${res.length>1?26:52}px;line-height:1.1;letter-spacing:-1px" class="pop">${g.it.r}</div><div class="ko" style="font-size:14px;font-weight:600">${g.it.n}</div><div class="jp" style="font-size:12px">${g.it.jp}</div><div class="hint ko">${g.dup?'중복'+(inRun?' · PT +20':'')+' · ':'NEW · '}${SETS[g.it.set].n}</div></div>`).join(''):`<div class="hint ko" style="margin:auto 0">코인을 넣고 레버를 돌려 보세요</div>`}
+   ${busy?`<div style="align-self:center;margin:auto">${CAPSULE}</div>`:res?res.map((g,i)=>`<div class="fade" style="${i?'border-top:1px solid #22241F;padding-top:6px;':''}width:100%"><div style="font-size:${res.length>1?26:52}px;line-height:1.1;letter-spacing:-1px" class="pop">${g.it.r}</div><div class="ko" style="font-size:14px;font-weight:600">${g.it.n}</div><div class="jp" style="font-size:12px">${g.it.jp}</div><div class="hint ko">${g.dup?'중복'+(inRun?' · PT +20':'')+' · ':'NEW · '}${SETS[g.it.set].n}</div></div>`).join(''):`<div class="hint ko" style="margin:auto 0">캡슐 기계를 누르거나<br>아래 버튼으로 뽑아요</div>`}
   </div>
+ </div>
+ <div class="gachabtns" style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+  <button class="btn" data-act="pull" data-v="1" ${S.coins<1||busy?'disabled':''}><span>${S.coins<1?'코인이 없어요':'1회 뽑기'}</span><span>◎1</span></button>
+  <div class="btns"><button class="btn2" data-act="pull" data-v="3" ${S.coins<3||busy?'disabled style="opacity:.45"':''}>3회 뽑기 ◎3</button><button class="btn2" data-act="go-dex">도감 보기</button></div>
  </div>
  </div><div>
  <div class="list"><div class="listhead"><span>RATES</span><span>${ITEMS.length}종</span></div>
@@ -7934,10 +7939,7 @@ function vGacha(){
  </div>
  <p class="hint ko" style="margin:0">코인 · 스테이지 클리어 +1, 대성공 +1, 비·폭염 +1, 미션 성공 +3. 남은 코인은 다른 테마에서도 쓸 수 있어요.</p>
  </div></div>
- <div class="bottom">
-  <button class="btn" data-act="pull" data-v="1" ${S.coins<1||busy?'disabled':''}><span>${S.coins<1?'코인이 없어요':'1회 뽑기'}</span><span>◎1</span></button>
-  <div class="btns"><button class="btn2" data-act="pull" data-v="3" ${S.coins<3||busy?'disabled style="opacity:.45"':''}>3회 뽑기 ◎3</button><button class="btn2" data-act="go-dex">도감 보기</button></div>
- </div>`;
+`;
 }
 function vDex(){
  const n=ownedCount(),ne=endCount();
