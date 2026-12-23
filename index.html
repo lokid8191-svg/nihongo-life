@@ -7524,7 +7524,7 @@ function roll(k){
  const mod=mods.reduce((a,m)=>a+m[1],0),total=d+mod,D=dc(),cm=critMin();
  let tier=d>=cm?'crit':d===1?'dis':total>=D?'succ':total<=3?'dis':'slip';
  let note='';
- if(tier==='dis'&&run.shield){tier='slip';run.shield=false;note='신세카이 산책단 보너스로 대참사를 피했어요!'}
+ if(tier==='dis'&&run.shield){tier='slip';run.shield=false;note=SETS.D.n+' 보너스로 대참사를 피했어요!'}
  const cur=run.q[run.pos],isStage=cur.t==='stage';
  let dm={crit:1,succ:0,slip:c.mod<=1?-1:0,dis:Math.min(-1,(run.type==='s'?-1:-2)+(run.sets.includes('L')?1:0))}[tier];
  if(n.food&&run.sets.includes('A')&&(tier==='crit'||tier==='succ'))dm+=1;
@@ -7659,6 +7659,7 @@ function vHub(){
  const ready=THEME_META.filter(m=>THEMES.some(t=>t.id===m.id)).length;
  return `<div class="top"><h1>Nihongo Life</h1><span class="hubtag">◎${S.coins}</span></div>
  <p class="ko" style="margin:-4px 0 0;font-size:15px;line-height:1.6">상황별 일본어 회화 TRPG 모음. 테마를 골라 일주일 동안 일본어로 살아남아 보세요.</p>
+ ${(()=>{const x=loadSnap();return x?`<button class="btn" data-act="resume"><span>이어하기 · ${snapLabel(x)}</span><span>→</span></button>`:''})()}
  <div class="list"><div class="listhead"><span>THEMES · ${ready}/${THEME_META.length}</span><span>코인은 모든 테마 공용</span></div></div>
  <div class="hubgrid">${THEME_META.map((m,i)=>{const t=THEMES.find(x=>x.id===m.id);
   if(!t)return `<div class="card hubcard off" aria-disabled="true"><div class="cardhead"><span>${String(i+1).padStart(2,'0')} · ${m.en}</span><span class="hubtag off">SOON</span></div><div class="ko hubname">${m.name}</div><p class="ko hint" style="margin:0">${m.desc}</p><div class="hint ko" style="margin-top:auto">준비 중 · 다음 업데이트에서 추가</div></div>`;
@@ -7714,7 +7715,8 @@ function vStart(){
  ${act.length?`<div class="list"><div class="listhead"><span>SET BONUS · ON</span><span>${act.length}/${Object.keys(SETS).length}</span></div>${act.map(k=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><span class="ko">${SETS[k].n} · ${SETS[k].b}</span><span class="tg on">ON</span></div>`).join('')}</div>`:''}
  </div></div>
  <div class="bottom">
-  <button class="btn" data-act="start"><span>${W.go}</span><span>→</span></button>
+  ${(()=>{const x=loadSnap();return x&&x.th===TH.id?`<button class="btn" data-act="resume"><span>이어하기 · Day ${x.run.day}</span><span>→</span></button>`:''})()}
+  <button class="btn" data-act="start"${(()=>{const x=loadSnap();return x&&x.th===TH.id?' style="background:transparent;color:inherit"':''})()}><span>${(()=>{const x=loadSnap();return x&&x.th===TH.id?'새로 시작하기 (이어하던 기록은 사라져요)':W.go})()}</span><span>→</span></button>
   <div class="btns"><button class="btn2" data-act="go-dex">도감 · 엔딩 ${endCount()}/${ENDINGS.length}</button><button class="btn2" data-act="go-gacha">가챠 ◎${S.coins}</button></div>
  </div>`;
 }
@@ -7956,9 +7958,25 @@ function vDex(){
  ${body}
  <div class="bottom"><button class="btn" data-act="go-gacha"><span>가챠 하러 가기</span><span>◎${S.coins}</span></button></div>`;
 }
+const RKEY=KEY+'_run';
+const RESUMABLE=['brief','play','roll','night','rescue'];
+function loadSnap(){try{const x=JSON.parse(localStorage.getItem(RKEY)||'null');return x&&x.run&&THEMES.some(t=>t.id===x.th)?x:null}catch(e){return null}}
+function saveSnap(){
+ try{
+  if(run&&TH&&view!=='ending'){const v=RESUMABLE.includes(view)?view:(RESUMABLE.includes(back)?back:null);
+   if(v){localStorage.setItem(RKEY,JSON.stringify({th:TH.id,view:v,missionId:run.mission&&run.mission.id,run,at:Date.now()}));return}}
+  if(run&&view==='ending')localStorage.removeItem(RKEY);
+ }catch(e){}
+}
+function snapLabel(x){const m=THEME_META.find(t=>t.id===x.th);return (m?m.name:x.th)+' · Day '+x.run.day+(x.run.q&&x.run.q[x.run.pos]&&x.run.q[x.run.pos].tm?' · '+x.run.q[x.run.pos].tm:'')}
+function resume(){
+ const x=loadSnap();if(!x)return;
+ applyTheme(x.th);run=x.run;run.mission=MISSIONS.find(m=>m.id===x.missionId)||MISSIONS[0];
+ view=x.view;menuOpen=false;render();window.scrollTo(0,0);
+}
 function render(){
  const v={hub:vHub,reset:vReset,start:vStart,brief:vBrief,play:vPlay,roll:vRoll,night:vNight,rescue:vRescue,ending:vEnding,gacha:vGacha,dex:vDex}[view];
- app.innerHTML=v();
+ app.innerHTML=v();saveSnap();
  document.title=(view==='play'?node().title+' · ':run&&view!=='start'?'Day '+run.day+' · ':'')+(TH?TH.title:'Nihongo Life TRPG');
  flashStats=false;
 }
@@ -7987,6 +8005,7 @@ app.addEventListener('click',e=>{
   case 'furi':S.furi=!S.furi;save();document.body.classList.toggle('nofuri',!S.furi);render();break;
   case 'start':case 'again':newRun();break;
   case 'go':enterNode();break;
+  case 'resume':resume();break;
   case 'choose':roll(+v);break;
   case 'hint':if(S.coins>=hintCost()&&!run.talk.hint){S.coins-=hintCost();run.talk.hint=true;save();render()}break;
   case 'next':next();break;
@@ -7996,15 +8015,15 @@ app.addEventListener('click',e=>{
   case 'back':view=back;gachaRes=null;render();window.scrollTo(0,0);break;
   case 'pull':pull(+v);break;
   case 'dextab':dexTab=v;render();break;
-  case 'quit':if(confirm(W.trip+'을 포기하고 처음 화면으로 갈까요? 이번 기록은 남지 않아요.')){run=null;view='start';render()}else render();break;
+  case 'quit':if(confirm(W.trip+'을 포기하고 처음 화면으로 갈까요? 이번 기록은 남지 않아요.')){try{localStorage.removeItem(RKEY)}catch(e){};run=null;view='start';render()}else render();break;
   case 'home':run=null;view='start';render();window.scrollTo(0,0);break;
   case 'hub':run=null;view='hub';menuOpen=false;render();window.scrollTo(0,0);break;
   case 'resetview':resetPending=null;run=null;view='reset';render();window.scrollTo(0,0);break;
   case 'reset':
    if(resetPending!==v){resetPending=v;render();break}
    resetPending=null;
-   if(v==='all'){const f=S.furi,d=S.diff,t=S.type;S=Object.assign({},def,{furi:f,diff:d,type:t,th:{}});S.theme=null;TH=null;P=null}
-   else{delete S.th[v];if(TH&&TH.id===v)P=prog(v)}
+   if(v==='all'){try{localStorage.removeItem(RKEY)}catch(e){};const f=S.furi,d=S.diff,t=S.type;S=Object.assign({},def,{furi:f,diff:d,type:t,th:{}});S.theme=null;TH=null;P=null}
+   else{delete S.th[v];{const x=loadSnap();if(x&&x.th===v)try{localStorage.removeItem(RKEY)}catch(e){}}if(TH&&TH.id===v)P=prog(v)}
    save();if(v==='all'){view='hub'}render();live.textContent='초기화했어요';break;
   case 'theme':applyTheme(v);run=null;view='start';render();window.scrollTo(0,0);break;
  }
