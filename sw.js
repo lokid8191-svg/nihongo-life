@@ -1,10 +1,10 @@
 /* Nihongo Life TRPG — 오프라인 캐시 (홈 화면 추가·비행기 모드 대비)
    게임 파일을 고쳐 올릴 때는 아래 버전 숫자를 하나 올려 주세요. */
-const CACHE = 'nihongo-life-trpg-v6';
+const CACHE = 'nihongo-life-trpg-v7';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS).catch(function () {}); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS.map(function (u) { return new Request(u, { cache: 'reload' }); })).catch(function () {}); }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (e) {
@@ -21,7 +21,8 @@ self.addEventListener('fetch', function (e) {
   if (url.origin !== location.origin) return;
   /* 게임 화면은 네트워크 우선: 새 버전을 올리면 바로 반영되고, 오프라인이면 마지막 사본을 씁니다. */
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(function (r) {
+    /* 브라우저 HTTP 캐시(깃허브 페이지는 10분)를 거치지 않고 서버에 새 버전이 있는지 확인합니다. */
+    e.respondWith(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) {
       if (r && r.ok) { const copy = r.clone(); caches.open(CACHE).then(function (c) { c.put('./index.html', copy); }); }
       return r;
     }).catch(function () { return caches.match('./index.html'); }));
