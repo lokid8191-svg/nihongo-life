@@ -111,6 +111,7 @@ body.nofuri rt{display:none}
 @media (min-width:1100px){.hubgrid{grid-template-columns:repeat(5,1fr)}}
 .machine .knob{transform-origin:66px 110px;transform-box:view-box}.machine.turning .knob{animation:turn .8s ease-in-out 1}@keyframes turn{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.machine.turning .knob{animation:none}}
 .machinebtn{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}.machinebtn:active:not([disabled]){transform:scale(.97)}.machinebtn[disabled]{cursor:default}
+.btn2.dark{background:#22241F;color:#F1F4EC;border-color:#22241F}
 </style>
 </head>
 <body>
@@ -7930,7 +7931,7 @@ function vGacha(){
   </div>
  </div>
  <div class="gachabtns" style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
-  <div class="btns"><button class="btn2" data-act="pull" data-v="3" ${S.coins<3||busy?'disabled style="opacity:.45"':''}>3회 뽑기 ◎3</button><button class="btn2" data-act="go-dex">도감 보기</button></div>
+  <div class="btns"><button class="btn2 dark" data-act="pull" data-v="3" ${S.coins<3||busy?'disabled style="opacity:.45"':''}>3회 뽑기 ◎3</button><button class="btn2 dark" data-act="go-dex">도감 보기</button></div>
  </div>
  </div><div>
  <div class="list"><div class="listhead"><span>RATES</span><span>${ITEMS.length}종</span></div>
