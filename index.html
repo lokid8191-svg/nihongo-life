@@ -7926,11 +7926,10 @@ function vGacha(){
  <div class="grid2">
   <button class="card machinebtn" data-act="pull" data-v="1" ${S.coins<1||busy?'disabled':''} aria-label="캡슐 기계 눌러서 1회 뽑기" style="display:flex;flex-direction:column;gap:4px;text-align:left;font:inherit;color:inherit;background:inherit"><div style="font-size:12px;font-weight:700">MACHINE</div><div class="hint">${busy?'Rolling…':S.coins<1?'코인이 없어요':'눌러서 뽑기 · ◎1'}</div>${busy?MACHINE.replace('class="machine"','class="machine turning"'):MACHINE}</button>
   <div class="card" id="machine" style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;min-height:200px"><div style="font-size:12px;font-weight:700">RESULT</div>
-   ${busy?`<div style="align-self:center;margin:auto">${CAPSULE}</div>`:res?res.map((g,i)=>`<div class="fade" style="${i?'border-top:1px solid #22241F;padding-top:6px;':''}width:100%"><div style="font-size:${res.length>1?26:52}px;line-height:1.1;letter-spacing:-1px" class="pop">${g.it.r}</div><div class="ko" style="font-size:14px;font-weight:600">${g.it.n}</div><div class="jp" style="font-size:12px">${g.it.jp}</div><div class="hint ko">${g.dup?'중복'+(inRun?' · PT +20':'')+' · ':'NEW · '}${SETS[g.it.set].n}</div></div>`).join(''):`<div class="hint ko" style="margin:auto 0">캡슐 기계를 누르거나<br>아래 버튼으로 뽑아요</div>`}
+   ${busy?`<div style="align-self:center;margin:auto">${CAPSULE}</div>`:res?res.map((g,i)=>`<div class="fade" style="${i?'border-top:1px solid #22241F;padding-top:6px;':''}width:100%"><div style="font-size:${res.length>1?26:52}px;line-height:1.1;letter-spacing:-1px" class="pop">${g.it.r}</div><div class="ko" style="font-size:14px;font-weight:600">${g.it.n}</div><div class="jp" style="font-size:12px">${g.it.jp}</div><div class="hint ko">${g.dup?'중복'+(inRun?' · PT +20':'')+' · ':'NEW · '}${SETS[g.it.set].n}</div></div>`).join(''):`<div class="hint ko" style="margin:auto 0">캡슐 기계를 눌러서 뽑아요<br>3회 뽑기는 아래 버튼으로</div>`}
   </div>
  </div>
  <div class="gachabtns" style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
-  <button class="btn" data-act="pull" data-v="1" ${S.coins<1||busy?'disabled':''}><span>${S.coins<1?'코인이 없어요':'1회 뽑기'}</span><span>◎1</span></button>
   <div class="btns"><button class="btn2" data-act="pull" data-v="3" ${S.coins<3||busy?'disabled style="opacity:.45"':''}>3회 뽑기 ◎3</button><button class="btn2" data-act="go-dex">도감 보기</button></div>
  </div>
  </div><div>
